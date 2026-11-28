@@ -176,3 +176,26 @@ def test_cdi_zero_em_dia_sem_taxa(gold):
 
 def test_acabamentos_distintos(gold):
     assert gold["dim_acabamento"].column("acabamento").to_pylist() == ["Normal"]
+
+
+def test_feriado_sem_ptax_usa_a_cotacao_do_dia_util_anterior(tmp_path: Path):
+    feriado = date(2026, 4, 21)
+    _gravar(
+        tmp_path,
+        {
+            "colecao": [_colecao("SV: Scarlet & Violet 151")],
+            "produto": [_produto(1, "Pikachu", tipo="carta")],
+            "cambio_diario": [_cambio(date(2026, 4, 20), 5.00), _cambio(date(2026, 4, 22), 5.20)],
+            "preco_diario": [_preco(feriado, 100.0)],
+        },
+    )
+    con = duckdb.connect()
+    registrar_silver(con, selecionar(listar_local(tmp_path)).aceitos)
+    tabelas = construir(con)
+    preco = tabelas["fato_preco_diario"].to_pylist()[0]
+    assert preco["data_ptax"] == date(2026, 4, 20)
+    assert preco["market_price_brl"] == pytest.approx(500.0)
+    assert preco["chave_raw"] == CHAVE
+    cambio = {c["data"]: c for c in tabelas["fato_cambio_diario"].to_pylist()}
+    assert cambio[feriado]["data_ptax"] == date(2026, 4, 20)
+    assert cambio[feriado]["cotacao_venda"] == pytest.approx(5.00)

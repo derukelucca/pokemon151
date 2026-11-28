@@ -49,3 +49,24 @@ Integração: `coleta`, `silver`, `gold` e `carteira` envolvem a execução com 
 - APM e rastreamento distribuído.
 - Biblioteca cliente do Datadog.
 - Alertas de variação de preço.
+
+## Diagrama C4 (componentes)
+
+```mermaid
+C4Component
+  Container_Boundary(observabilidade, "observabilidade") {
+    Component(config, "config", "Python", "Lê DD_API_KEY e DD_SITE; sem chave, fica desligada")
+    Component(contexto, "contexto", "Python", "Define env:dev ou env:prod pela GITHUB_ACTIONS")
+    Component(logs, "logs", "logging", "Logs JSON com nivel")
+    Component(execucao, "execucao", "Python", "Envolve cada etapa: duração, resultado e métricas")
+    Component(envio, "envio", "urllib", "Envia eventos, métricas e logs; falha não derruba o pipeline")
+    Component(painel, "painel", "Python", "Cria ou atualiza o painel e os monitores pela API")
+  }
+  System_Ext(datadog, "Datadog US1", "API HTTP")
+  Rel(execucao, config, "Lê")
+  Rel(execucao, contexto, "Usa")
+  Rel(execucao, logs, "Grava com")
+  Rel(execucao, envio, "Envia com")
+  Rel(envio, datadog, "POST", "HTTPS")
+  Rel(painel, datadog, "Cria e atualiza", "HTTPS com DD_APP_KEY")
+```

@@ -54,3 +54,50 @@ Sequencial, porque cada passo usa o anterior. Não há paralelismo útil com um 
 - Módulo `silver`, validação Pydantic e quarentena.
 - Histórico do TCGCSV anterior a hoje.
 - PriceCharting e API oficial do TCGplayer.
+
+## Diagramas C4
+
+### Contexto do sistema
+
+```mermaid
+C4Context
+  Person(colecionador, "Colecionador", "Lê o dashboard e o placar das carteiras")
+  System(pipeline, "Pipeline Coleção 151", "Coleta, silver, gold, carteiras, dashboard e observabilidade")
+  System_Ext(github, "GitHub Actions", "Executa o pipeline todos os dias às 21h UTC")
+  System_Ext(tcgcsv, "TCGCSV", "Produtos e preços diários do groupId 23237")
+  System_Ext(bcb, "BCB", "PTAX e CDI")
+  System_Ext(bucket, "Bucket tcg", "Lakehouse compartilhado: raw, silver, gold e carteira")
+  System_Ext(datadog, "Datadog US1", "Logs, métricas, eventos, painel e monitores")
+
+  Rel(github, pipeline, "Dispara")
+  Rel(pipeline, tcgcsv, "Busca produtos e preços", "HTTPS")
+  Rel(pipeline, bcb, "Busca PTAX e CDI", "HTTPS")
+  Rel(pipeline, bucket, "Lê e grava", "S3")
+  Rel(pipeline, datadog, "Envia eventos e métricas", "HTTP API")
+  Rel(colecionador, pipeline, "Abre o dashboard local")
+```
+
+### Contêineres
+
+```mermaid
+C4Container
+  Container(coleta, "coleta", "Python", "Grava o raw do dia sem sobrescrever")
+  Container(silver, "silver", "Python, pyarrow", "Contrato, quarentena e Parquet por tabela")
+  Container(gold, "gold", "Python, DuckDB", "Dimensões e fatos com ASOF JOIN")
+  Container(carteira, "carteira", "Python", "Monta e avalia as carteiras do desafio")
+  Container(dashboard, "dashboard", "Streamlit", "Cinco perguntas e o placar, na máquina local")
+  Container(observabilidade, "observabilidade", "Python, urllib", "Logs JSON, métricas e eventos de execução")
+  ContainerDb(raw, "raw/", "S3", "JSON bruto por fonte e data")
+  ContainerDb(lake, "silver/, gold/, carteira/", "S3 Parquet", "Tabelas derivadas")
+
+  Rel(coleta, raw, "Grava")
+  Rel(silver, raw, "Lê")
+  Rel(silver, lake, "Grava")
+  Rel(gold, lake, "Lê silver de todas as coleções e grava gold")
+  Rel(carteira, lake, "Lê gold e grava carteira")
+  Rel(dashboard, lake, "Lê gold e carteira")
+  Rel(coleta, observabilidade, "Envia execução")
+  Rel(silver, observabilidade, "Envia execução")
+  Rel(gold, observabilidade, "Envia execução")
+  Rel(carteira, observabilidade, "Envia execução")
+```

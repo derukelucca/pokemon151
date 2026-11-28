@@ -63,6 +63,7 @@ SCHEMAS_GOLD: dict[str, pa.Schema] = {
             ("minimo_brl", pa.float64()),
             ("medio_brl", pa.float64()),
             ("maximo_brl", pa.float64()),
+            ("chave_raw", pa.string()),
         ]
     ),
 }

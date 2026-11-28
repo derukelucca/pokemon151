@@ -49,3 +49,25 @@ Sequencial: a entrada define o que a consulta recebe, e a consulta define o que 
 
 - Carteira do desafio e dashboard.
 - Histórico anterior à coleta.
+
+## Diagrama C4 (componentes)
+
+```mermaid
+C4Component
+  Container_Boundary(gold, "gold") {
+    Component(entrada, "entrada", "Python", "Lista a silver de todas as coleções e checa o schema de cada arquivo")
+    Component(conexao, "conexao", "DuckDB httpfs", "Conexão com o bucket")
+    Component(consultas, "consultas", "DuckDB SQL", "Dimensões e fatos com ASOF JOIN")
+    Component(escrita, "escrita", "pyarrow", "Schemas da gold e Parquet")
+    Component(main, "__main__", "CLI", "Orquestra a leitura, a construção e a gravação")
+  }
+  ContainerDb_Ext(silver_s3, "silver/", "S3 Parquet", "Entrada")
+  ContainerDb_Ext(gold_s3, "gold/", "S3 Parquet", "Saída")
+  Rel(main, entrada, "Usa")
+  Rel(main, conexao, "Abre")
+  Rel(entrada, silver_s3, "Lista")
+  Rel(consultas, silver_s3, "Lê via DuckDB")
+  Rel(main, consultas, "Constrói com")
+  Rel(main, escrita, "Serializa com")
+  Rel(escrita, gold_s3, "Grava")
+```

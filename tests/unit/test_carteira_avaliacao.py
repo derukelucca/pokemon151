@@ -101,3 +101,21 @@ def test_cambio_de_fim_de_semana_usa_a_ultima_ptax():
     carteira = Carteira("dolar", dolar_usd=100.0)
     pontos = avaliar(carteira, dias, Precos([]), cambio, fator_cdi(dias, cambio), 0.15)
     assert pontos[1].valor_brl == pytest.approx(550.0)
+
+
+def test_feriado_sem_cdi_nao_rende_e_o_dia_seguinte_rende():
+    feriado = date(2026, 4, 21)
+    dias = [date(2026, 4, 20), feriado, date(2026, 4, 22)]
+    cambio = {date(2026, 4, 20): _cambio(5.5), date(2026, 4, 22): _cambio(5.5, taxa=0.05)}
+    fatores = fator_cdi(dias, cambio)
+    assert fatores[feriado] == 1.0
+    assert fatores[date(2026, 4, 22)] == pytest.approx(1 + 0.05 / 100)
+
+
+def test_feriado_sem_ptax_usa_a_cotacao_do_dia_util_anterior():
+    feriado = date(2026, 4, 21)
+    dias = [date(2026, 4, 20), feriado]
+    cambio = {date(2026, 4, 20): _cambio(5.5)}
+    carteira = Carteira("dolar", dolar_usd=100.0)
+    pontos = avaliar(carteira, dias, Precos([]), cambio, fator_cdi(dias, cambio), 0.15)
+    assert pontos[1].valor_brl == pytest.approx(550.0)

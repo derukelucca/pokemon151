@@ -14,5 +14,5 @@ def test_sem_dados_mostra_as_secoes_com_mensagem_e_nao_quebra(tmp_path: Path, mo
     at.run()
     assert not at.exception
     assert not at.error
-    assert len(at.subheader) == 6
+    assert len(at.subheader) == 7
     assert any(MENSAGEM in i.value for i in at.info)

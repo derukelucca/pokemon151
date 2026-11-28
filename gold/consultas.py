@@ -125,7 +125,8 @@ GOLD_SQL = {
             CAST(p.market_price * c.cotacao_venda AS DOUBLE) AS market_price_brl,
             CAST(p.low_price * c.cotacao_venda AS DOUBLE) AS minimo_brl,
             CAST(p.mid_price * c.cotacao_venda AS DOUBLE) AS medio_brl,
-            CAST(p.high_price * c.cotacao_venda AS DOUBLE) AS maximo_brl
+            CAST(p.high_price * c.cotacao_venda AS DOUBLE) AS maximo_brl,
+            CAST(p.chave_raw AS VARCHAR) AS chave_raw
         FROM silver_preco_diario p
         ASOF JOIN silver_cambio_diario c ON p.data >= c.data
         ORDER BY p.data, p.product_id, p.acabamento

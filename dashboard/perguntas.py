@@ -322,3 +322,31 @@ def placar(dados: Dados, taxa_venda: float = 0.15) -> Placar:
     ]
     menor = min(linhas, key=lambda linha: linha["perda_maxima"], default=None)
     return Placar(linhas, len(selado_cdi), len(colecoes), len(cesta_dolar), menor)
+
+
+@dataclass(frozen=True)
+class CaminhoBruto:
+    data: date
+    linhas: list[dict[str, Any]]
+
+
+def caminho_bruto(dados: Dados) -> CaminhoBruto | None:
+    ultimo = _ultimo_dia(dados, GROUP_ID)
+    if ultimo is None:
+        return None
+    produtos = _produtos(dados)
+    linhas = []
+    for linha in dados.precos:
+        if linha["group_id"] != GROUP_ID or linha["data"] != ultimo:
+            continue
+        produto = produtos.get((linha["product_id"], linha["group_id"]), {})
+        linhas.append(
+            {
+                "produto": produto.get("nome", str(linha["product_id"])),
+                "acabamento": linha["acabamento"],
+                "preço (US$)": linha["market_price_usd"],
+                "arquivo bruto": linha["chave_raw"],
+            }
+        )
+    linhas.sort(key=lambda linha: (linha["produto"], linha["acabamento"]))
+    return CaminhoBruto(data=ultimo, linhas=linhas)

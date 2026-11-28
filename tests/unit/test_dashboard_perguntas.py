@@ -3,7 +3,15 @@ from datetime import date
 import pytest
 
 from dashboard.dados import Dados
-from dashboard.perguntas import pergunta1, pergunta2, pergunta3, pergunta4, pergunta5, placar
+from dashboard.perguntas import (
+    caminho_bruto,
+    pergunta1,
+    pergunta2,
+    pergunta3,
+    pergunta4,
+    pergunta5,
+    placar,
+)
 
 D0, D1 = date(2026, 11, 27), date(2026, 11, 30)
 
@@ -228,3 +236,27 @@ def test_pergunta1_separa_altas_de_quedas():
     resultado = pergunta1(_dados(produtos, precos))
     assert [v.nome for v in resultado["altas"]] == ["Sobe"]
     assert [v.nome for v in resultado["quedas"]] == ["Cai"]
+
+
+def test_caminho_bruto_mostra_chave_do_ultimo_dia():
+    produtos = [_produto(1, 23237, "Pikachu"), _produto(2, 23237, "Eevee")]
+    precos = [
+        _preco(D0, 1, 23237, 10.0, 5.0),
+        {
+            **_preco(D1, 1, 23237, 11.0, 5.0),
+            "chave_raw": "raw/tcgplayer/group_id=23237/data=2026-11-30/prices.json",
+        },
+        {
+            **_preco(D1, 2, 23237, 3.0, 5.0),
+            "chave_raw": "raw/tcgplayer/group_id=23237/data=2026-11-30/prices.json",
+        },
+    ]
+    caminho = caminho_bruto(_dados(produtos, precos))
+    assert caminho is not None
+    assert caminho.data == D1
+    assert [linha["produto"] for linha in caminho.linhas] == ["Eevee", "Pikachu"]
+    assert all(linha["arquivo bruto"].endswith("prices.json") for linha in caminho.linhas)
+
+
+def test_caminho_bruto_sem_precos_fica_vazio():
+    assert caminho_bruto(_dados([], [])) is None

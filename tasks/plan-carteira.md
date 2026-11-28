@@ -47,3 +47,28 @@ Status: proposed
 
 - Dashboard do placar (módulo `dashboard`).
 - Comparação com a carteira de outros alunos.
+
+## Diagrama C4 (componentes)
+
+```mermaid
+C4Component
+  Container_Boundary(carteira, "carteira") {
+    Component(entrada, "entrada", "DuckDB", "Lê a gold: preços, câmbio e CDI")
+    Component(montagem, "montagem", "Python", "Compõe as cinco carteiras no primeiro dia")
+    Component(avaliacao, "avaliacao", "Python", "Avalia cada dia com o câmbio e o CDI do dia")
+    Component(metricas, "metricas", "Python", "Retorno, perda máxima e comparações")
+    Component(calculo, "calculo", "Python", "Orquestra montagem, avaliação e métricas")
+    Component(escrita, "escrita", "pyarrow", "Grava a carteira em Parquet")
+    Component(main, "__main__", "CLI", "Executa o cálculo e grava o resultado")
+  }
+  ContainerDb_Ext(gold_s3, "gold/", "S3 Parquet", "Entrada")
+  ContainerDb_Ext(carteira_s3, "carteira/", "S3 Parquet", "Saída")
+  Rel(main, calculo, "Usa")
+  Rel(calculo, entrada, "Lê com")
+  Rel(calculo, montagem, "Monta com")
+  Rel(calculo, avaliacao, "Avalia com")
+  Rel(calculo, metricas, "Calcula com")
+  Rel(main, escrita, "Serializa com")
+  Rel(entrada, gold_s3, "Lê")
+  Rel(escrita, carteira_s3, "Grava")
+```

@@ -54,3 +54,24 @@ Sequencial, porque cada passo usa o anterior.
 - Gold, conversão para reais e dimensões.
 - Histórico anterior à coleta.
 - Reprocessamento incremental.
+
+## Diagrama C4 (componentes)
+
+```mermaid
+C4Component
+  Container_Boundary(silver, "silver") {
+    Component(modelos, "modelos", "pydantic", "Registros tipados de cada tabela")
+    Component(transformar, "transformar", "Python", "Converte o raw em registros e rejeita o que não confere")
+    Component(quarentena, "quarentena", "Python", "Grava o que foi rejeitado com o motivo")
+    Component(escrita, "escrita", "pyarrow", "Schemas fixos e Parquet determinístico")
+    Component(main, "__main__", "CLI", "Reconstrói a silver inteira")
+  }
+  ContainerDb_Ext(raw, "raw/", "S3", "JSON bruto")
+  ContainerDb_Ext(silver_s3, "silver/", "S3 Parquet", "Tabelas do contrato")
+  Rel(main, transformar, "Usa")
+  Rel(transformar, modelos, "Valida com")
+  Rel(transformar, quarentena, "Envia rejeições")
+  Rel(main, escrita, "Grava com")
+  Rel(transformar, raw, "Lê")
+  Rel(escrita, silver_s3, "Grava")
+```

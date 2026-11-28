@@ -55,3 +55,6 @@ dados/
 dados_silver/
 dados_gold/
 dados_carteira/
+
+# Cobertura local
+.coverage

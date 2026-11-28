@@ -37,7 +37,12 @@ Copie `.env.example` para `.env` e preencha as credenciais da turma. O `.env` es
 cp .env.example .env
 ```
 
-Para rodar localmente, exporte as variáveis antes do comando, porque o projeto ainda não lê o `.env` sozinho.
+O código não lê o `.env` sozinho. Antes de rodar localmente, exporte as variáveis na sessão do terminal:
+
+- Bash: `set -a; source .env; set +a`
+- PowerShell: `Get-Content .env | ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process') } }`
+
+Sem `DD_API_KEY`, a observabilidade fica desligada e o pipeline roda normalmente. Sem as `S3_*`, a coleta e as etapas que gravam no bucket param com erro de configuração.
 
 ## Comandos
 

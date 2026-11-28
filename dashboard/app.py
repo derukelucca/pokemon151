@@ -17,6 +17,7 @@ from dashboard.graficos import (
     tabela_variacoes,
 )
 from dashboard.perguntas import (
+    caminho_bruto,
     pergunta1,
     pergunta2,
     pergunta3,
@@ -151,6 +152,22 @@ def secao_placar(dados: Dados) -> None:
         )
 
 
+def secao_origem(dados: Dados) -> None:
+    st.subheader("Origem dos dados: do número da tabela até o arquivo bruto")
+    st.caption(
+        "Cada preço da gold traz a chave do arquivo bruto de onde saiu. "
+        "Abaixo, os preços do último dia da coleção principal."
+    )
+    caminho = caminho_bruto(dados)
+    if caminho is None:
+        st.info(MENSAGEM_SEM_DADOS)
+        return
+    st.write(
+        f"Dia: **{caminho.data.isoformat()}**. Arquivo bruto: `{caminho.linhas[0]['arquivo bruto']}`"
+    )
+    st.dataframe(caminho.linhas, hide_index=True)
+
+
 def main() -> None:
     st.set_page_config(page_title="Cartas Pokémon como ativo de coleção", layout="wide")
     st.title("Cartas Pokémon como ativo de coleção")
@@ -172,8 +189,17 @@ def main() -> None:
         secao_pergunta4,
         secao_pergunta5,
         secao_placar,
+        secao_origem,
     ]
-    titulos = ["Pergunta 1", "Pergunta 2", "Pergunta 3", "Pergunta 4", "Pergunta 5", "Desafio"]
+    titulos = [
+        "Pergunta 1",
+        "Pergunta 2",
+        "Pergunta 3",
+        "Pergunta 4",
+        "Pergunta 5",
+        "Desafio",
+        "Origem",
+    ]
     for aba, secao in zip(st.tabs(titulos), secoes, strict=True):
         with aba:
             secao(dados)

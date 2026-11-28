@@ -46,3 +46,22 @@ Status: proposed
 - Publicação em hospedagem (decisão do aluno: só na máquina).
 - Previsão de preço e recomendação de compra.
 - Alertas de variação diária.
+
+## Diagrama C4 (componentes)
+
+```mermaid
+C4Component
+  Container_Boundary(dashboard, "dashboard") {
+    Component(app, "app", "Streamlit", "Seções e abas, uma por pergunta, mais o placar e a origem")
+    Component(dados, "dados", "DuckDB", "Lê gold e carteira em listas de registros")
+    Component(perguntas, "perguntas", "Python", "Cálculos das cinco perguntas, do placar e do caminho até o bruto")
+    Component(graficos, "graficos", "pandas", "Tabelas e gráficos prontos para o Streamlit")
+  }
+  ContainerDb_Ext(gold_s3, "gold/", "S3 Parquet", "Entrada")
+  ContainerDb_Ext(carteira_s3, "carteira/", "S3 Parquet", "Entrada")
+  Rel(app, dados, "Carrega")
+  Rel(app, perguntas, "Calcula com")
+  Rel(app, graficos, "Monta com")
+  Rel(dados, gold_s3, "Lê")
+  Rel(dados, carteira_s3, "Lê")
+```
