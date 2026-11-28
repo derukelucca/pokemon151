@@ -99,6 +99,13 @@ def test_definicoes_versionadas_sao_json_valido():
     assert {"Coleção 151: etapa com falha", "Coleção 151: quarentena acima de zero"} <= nomes
 
 
+def test_todo_monitor_avalia_so_producao():
+    _, monitores = carregar_definicoes()
+    assert monitores
+    for monitor in monitores:
+        assert "env:prod" in monitor["query"], monitor["name"]
+
+
 def test_main_sem_chaves_sai_com_erro(capsys):
     assert painel.main([], ambiente={}) == 1
 

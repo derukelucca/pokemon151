@@ -15,8 +15,11 @@ A coleção é de 2023, fora da regra "lançada a partir de 2024". O aluno assum
 ## Documentação SDD
 
 - `specs/capability-map.md`: mapa de módulos e ordem de construção
-- `specs/SPEC-coleta.md`: especificação do módulo de coleta
-- `docs/adr-002-github-actions.md`: decisão sobre o agendamento (substitui o ADR 001)
+- `specs/SPEC-*.md`: uma especificação por módulo (coleta, silver, gold, carteira, dashboard, observabilidade)
+- `tasks/`: plano e tarefas de cada módulo
+- `docs/adr-001` a `docs/adr-008`: decisões de arquitetura (o ADR 001 foi substituído pelo ADR 002)
+- `docs/atam.md`: avaliação de arquitetura (ATAM), com cenários, riscos, pontos de sensibilidade e trade-offs
+- `docs/rastreabilidade.md`: matriz requisito → objetivo → decisão → componente → evidência → estado
 
 ## Instalação
 
@@ -41,6 +44,7 @@ Para rodar localmente, exporte as variáveis antes do comando, porque o projeto 
 ```
 uv run pytest                  # testes unitários, sem rede
 uv run pytest -m integration   # fontes reais, precisa de rede
+uv run pytest --override-ini="addopts=" --cov=coleta --cov=silver --cov=gold --cov=carteira --cov=dashboard --cov=observabilidade --cov-report=term   # cobertura, com integração
 uv run ruff check . && uv run ruff format --check .
 uv run python -m coleta        # coleta do dia corrente (Brasília)
 ```
@@ -145,6 +149,8 @@ Criar ou atualizar o painel e os monitores:
 uv run python -m observabilidade.painel
 ```
 
+O painel é um só, "Coleção 151: pipeline e dados", com filtro `env` no topo (padrão `prod`). Ele traz o status dos cinco monitores, as execuções de cada etapa, a duração, a coleta, a silver, a gold, a carteira e os logs de erro. Os monitores avaliam só `env:prod`.
+
 Decisões em `specs/SPEC-observabilidade.md` e `docs/adr-008-observabilidade.md`.
 
 ## Agendamento no GitHub Actions
@@ -164,7 +170,7 @@ Detalhes e justificativa em `docs/adr-002-github-actions.md`. O ADR 001, do Rail
 
 ## Lacunas na série
 
-Um dia sem coleta fica como lacuna. Ela aparece no log do Railway como `falhou` e precisa ser explicada aqui.
+Um dia sem coleta fica como lacuna. Ela aparece no log do GitHub Actions e no Datadog como `resultado=falha`, e precisa ser explicada aqui. O monitor `Coleção 151: coleta sem dados do dia` avisa às 22h UTC quando a coleta das 21h não terminou com sucesso.
 
 Não use `--data` com uma data passada para preencher lacunas. O TCGCSV devolve só os preços atuais, então gravar esses preços com a data de um dia passado seria dado inventado.
 
@@ -172,4 +178,5 @@ Não use `--data` com uma data passada para preencher lacunas. O TCGCSV devolve 
 
 | Data | Motivo |
 |---|---|
-| — | — |
+| 27/11/2026 | O raw do dia foi coletado na manhã de 28/11, a partir do snapshot que o TCGCSV publicou em 27/11 às 20h UTC (confirmado pelo cabeçalho `Last-Modified`). O preço é o de 27/11, mas a gravação foi no dia seguinte. As carteiras e o placar usam esse dia como primeiro dia. |
+| 27/11/2026 (CDI) | A taxa CDI de 27/11 só foi publicada pelo Banco Central depois da coleta. A janela de 7 dias da coleta seguinte a inclui. Confira em `cdi_diario` se o dia apareceu. |
