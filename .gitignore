@@ -32,3 +32,20 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Credenciais do data lake: nunca versionar
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Saídas locais de execução
+*.parquet
+*.duckdb
+
+# Material da disciplina com credenciais da turma
+Projeto do M*.html

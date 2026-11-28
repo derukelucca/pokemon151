@@ -1,0 +1,31 @@
+[project]
+name = "coleta"
+version = "0.1.0"
+description = "Coleta diária de TCGCSV, PTAX e CDI para o data lake da turma"
+requires-python = ">=3.15"
+dependencies = [
+    "boto3",
+    "httpx",
+]
+
+[dependency-groups]
+dev = [
+    "moto[s3]",
+    "pytest",
+    "respx",
+    "ruff",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m 'not integration'"
+markers = [
+    "integration: testes contra as fontes reais e o bucket de teste",
+]
+
+[tool.ruff]
+line-length = 100
