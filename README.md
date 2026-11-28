@@ -48,7 +48,7 @@ Sem `DD_API_KEY`, a observabilidade fica desligada e o pipeline roda normalmente
 
 ```
 uv run pytest                  # testes unitários, sem rede
-uv run pytest -m integration   # fontes reais, precisa de rede
+uv run pytest -m integration   # fontes reais e servidor S3 em container: precisa de rede e do Docker em execução
 uv run pytest --override-ini="addopts=" --cov=coleta --cov=silver --cov=gold --cov=carteira --cov=dashboard --cov=observabilidade --cov-report=term   # cobertura, com integração
 uv run ruff check . && uv run ruff format --check .
 uv run python -m coleta        # coleta do dia corrente (Brasília)
