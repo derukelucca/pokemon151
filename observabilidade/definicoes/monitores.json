@@ -2,8 +2,8 @@
   {
     "name": "Coleção 151: etapa com falha",
     "type": "log alert",
-    "query": "logs(\"service:colecao151 @evento:execucao @resultado:falha\").index(\"*\").rollup(\"count\").by(\"@etapa\").last(\"1h\") > 0",
-    "message": "Uma etapa do pipeline da coleção 151 falhou. Confira a aba Actions do GitHub e o log da execução.",
+    "query": "logs(\"service:colecao151 env:prod @evento:execucao @resultado:falha\").index(\"*\").rollup(\"count\").by(\"@etapa\").last(\"1h\") > 0",
+    "message": "Uma etapa do pipeline da coleção 151 falhou em produção. Confira a aba Actions do GitHub e o log da execução.",
     "options": {
       "notify_no_data": false,
       "enable_logs_sample": true,
@@ -13,8 +13,8 @@
   {
     "name": "Coleção 151: coleta sem dados do dia",
     "type": "log alert",
-    "query": "logs(\"service:colecao151 @evento:execucao @etapa:coleta @resultado:ok\").index(\"*\").rollup(\"count\").last(\"2h\") < 1",
-    "message": "A coleta das 21h UTC não terminou com sucesso. Confira se o workflow coleta-diaria rodou.",
+    "query": "logs(\"service:colecao151 env:prod @evento:execucao @etapa:coleta @resultado:ok\").index(\"*\").rollup(\"count\").last(\"2h\") < 1",
+    "message": "A coleta das 21h UTC não terminou com sucesso em produção. Confira se o workflow coleta-diaria rodou.",
     "options": {
       "notify_no_data": false,
       "thresholds": {"critical": 1},
@@ -30,22 +30,22 @@
   {
     "name": "Coleção 151: quarentena acima de zero",
     "type": "query alert",
-    "query": "max(last_1h):max:colecao151.quarentena{etapa:silver} > 0",
-    "message": "A silver enviou registros para a quarentena. Veja quarentena/silver/ no bucket.",
+    "query": "max(last_1h):max:colecao151.quarentena{etapa:silver,env:prod} > 0",
+    "message": "A silver enviou registros para a quarentena em produção. Veja quarentena/silver/ no bucket.",
     "options": {"notify_no_data": false, "thresholds": {"critical": 0}}
   },
   {
     "name": "Coleção 151: PTAX ausente",
     "type": "query alert",
-    "query": "min(last_1h):min:colecao151.ptax_recebida{etapa:coleta} < 1",
-    "message": "A PTAX do dia não foi recebida na coleta.",
+    "query": "min(last_1h):min:colecao151.ptax_recebida{etapa:coleta,env:prod} < 1",
+    "message": "A PTAX do dia não foi recebida na coleta de produção.",
     "options": {"notify_no_data": false, "thresholds": {"critical": 1}}
   },
   {
     "name": "Coleção 151: CDI ausente",
     "type": "query alert",
-    "query": "min(last_1h):min:colecao151.cdi_recebido{etapa:coleta} < 1",
-    "message": "O CDI do dia não foi recebido na coleta.",
+    "query": "min(last_1h):min:colecao151.cdi_recebido{etapa:coleta,env:prod} < 1",
+    "message": "O CDI do dia não foi recebido na coleta de produção.",
     "options": {"notify_no_data": false, "thresholds": {"critical": 1}}
   }
 ]

@@ -17,6 +17,16 @@ Plano: `tasks/plan-observabilidade.md`
 9. **Monitor de coleta do dia com agenda diária às 22h UTC.** O monitor usa agendamento customizado, para avaliar uma vez por dia e não a cada hora.
 10. **Testes não enviam nada.** Uma fixture global remove `DD_API_KEY` e `DD_APP_KEY` do ambiente durante os testes.
 
+## Revisão 2: ambiente e painel centralizado
+
+11. **Ambiente pela origem da execução.** `GITHUB_ACTIONS=true` marca `env:prod` e `origem:github-actions`. Qualquer outra execução é `env:dev` e `origem:local`. Eventos, logs e métricas carregam a tag, e logs também trazem `ddtags`.
+12. **Contexto da Action.** Commit (7 caracteres), branch, `run_id` e workflow aparecem no evento de execução. Ajuda a ligar um alerta ao commit que o causou.
+13. **Métricas de execução.** `colecao151.duracao_s` e `colecao151.execucao`, por etapa e resultado, alimentam o painel de execução.
+14. **Um dashboard, com grupos e filtro `env`.** O filtro padrão é `prod`. O widget de status reúne os monitores pela tag `projeto:colecao151`.
+15. **Monitores só avaliam `prod`.** As queries têm `env:prod`, para que testes locais não disparem alerta.
+
+Limitação: eventos enviados antes desta revisão não têm `env`, então não aparecem com o filtro ativo.
+
 ## Permissões
 
 - O MCP do Datadog está em modo somente leitura nesta organização. Ele é usado para consultar dados, não para criar painel ou monitor.

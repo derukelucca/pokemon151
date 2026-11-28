@@ -1,6 +1,8 @@
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from observabilidade.contexto import contexto_execucao
 
 SITE_PADRAO = "datadoghq.com"
 
@@ -9,6 +11,7 @@ SITE_PADRAO = "datadoghq.com"
 class ConfigDatadog:
     api_key: str
     site: str
+    contexto: dict[str, str] = field(default_factory=dict)
 
     @property
     def url_base(self) -> str:
@@ -25,4 +28,8 @@ def carregar_datadog(ambiente: Mapping[str, str] | None = None) -> ConfigDatadog
     chave = ambiente.get("DD_API_KEY")
     if not chave:
         return None
-    return ConfigDatadog(api_key=chave, site=ambiente.get("DD_SITE") or SITE_PADRAO)
+    return ConfigDatadog(
+        api_key=chave,
+        site=ambiente.get("DD_SITE") or SITE_PADRAO,
+        contexto=contexto_execucao(ambiente),
+    )

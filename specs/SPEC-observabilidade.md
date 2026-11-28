@@ -45,6 +45,16 @@ Acompanhar a coleta diária sem abrir o GitHub Actions: saber se cada etapa rodo
 - Sem `DD_API_KEY`, o pipeline roda sem erro e sem envio.
 - Testes unitários cobrem o envio, a desativação e a falha de envio, com cobertura ≥ 80% no módulo.
 
+## Revisão 2 (2026-11-28): ambiente, contexto e painel centralizado
+
+Pedido do aluno, aprovado na mesma sessão.
+
+- **RF8. Tag de ambiente.** Toda execução tem `env:dev` (máquina do aluno) ou `env:prod` (GitHub Actions). A detecção usa `GITHUB_ACTIONS=true`.
+- **RF9. Contexto da execução.** Eventos, logs e métricas trazem `origem` (`local` ou `github-actions`). Na Action, também trazem `commit`, `branch`, `run_id` e `workflow`.
+- **RF10. Métricas de execução.** Cada etapa envia `colecao151.duracao_s` e `colecao151.execucao` (1 por execução), com tag `resultado`.
+- **RF11. Dashboard centralizado.** Um único dashboard, com variável de ambiente (padrão `prod`), agrupando execução, coleta, silver, gold, carteira, logs de erro e o status de todos os monitores do projeto.
+- **RF12. Monitores filtrados por `env:prod`.** Execuções locais não disparam alerta.
+
 ## Decisões
 
 1. **Dashboard e monitores por API.** Criados por script, com uma Application Key com escopo de escrita. A chave fica fora do repositório (variável de ambiente local). O MCP segue só para leitura.

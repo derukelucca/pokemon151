@@ -1,6 +1,6 @@
 import logging
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date
@@ -47,8 +47,13 @@ def observar(
 
 
 def evento_execucao(
-    obs: Observacao, status: str, duracao: float, execucao_id: str
+    obs: Observacao,
+    status: str,
+    duracao: float,
+    execucao_id: str,
+    contexto: Mapping[str, str],
 ) -> dict[str, Any]:
+    tags = {**contexto, "etapa": obs.etapa, "resultado": status}
     return {
         "message": f"execução {obs.etapa} {status}",
         "evento": "execucao",
@@ -59,6 +64,8 @@ def evento_execucao(
         "execucao_id": execucao_id,
         "service": "colecao151",
         "ddsource": "python",
+        **contexto,
+        "ddtags": ",".join(f"{chave}:{valor}" for chave, valor in tags.items()),
     }
 
 
@@ -70,12 +77,21 @@ def _enviar(
     coletor: ColetorLogs | None,
 ) -> None:
     execucao_id = coletor.formatador.execucao_id if coletor else ""
+    contexto = config.contexto
     registros = list(coletor.registros) if coletor else []
-    registros.append(evento_execucao(obs, status, duracao, execucao_id))
+    registros.append(evento_execucao(obs, status, duracao, execucao_id, contexto))
     enviar_logs(config, registros)
 
-    if obs.metricas:
-        agora = int(time.time())
-        tags = [f"etapa:{obs.etapa}", f"group_id:{GROUP_ID}", f"data:{obs.data.isoformat()}"]
-        series = [metrica(nome, valor, agora, tags) for nome, valor in obs.metricas.items()]
-        enviar_metricas(config, series)
+    agora = int(time.time())
+    tags = [
+        f"etapa:{obs.etapa}",
+        f"group_id:{GROUP_ID}",
+        f"data:{obs.data.isoformat()}",
+        f"env:{contexto.get('env', 'dev')}",
+        f"origem:{contexto.get('origem', 'local')}",
+    ]
+    tags_resultado = [*tags, f"resultado:{status}"]
+    series = [metrica(nome, valor, agora, tags) for nome, valor in obs.metricas.items()]
+    series.append(metrica("duracao_s", duracao, agora, tags_resultado))
+    series.append(metrica("execucao", 1, agora, tags_resultado))
+    enviar_metricas(config, series)

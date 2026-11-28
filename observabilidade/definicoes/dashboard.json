@@ -1,53 +1,218 @@
 {
   "title": "Coleção 151: pipeline e dados",
-  "description": "Execuções diárias da coleta, silver, gold e carteira. Gerado por observabilidade/painel.py.",
+  "description": "Execuções da coleta, silver, gold e carteira, nos ambientes prod (GitHub Actions) e dev (máquina do aluno). Gerado por observabilidade/painel.py.",
   "layout_type": "ordered",
+  "template_variables": [
+    {"name": "env", "prefix": "env", "default": "prod", "available_values": ["prod", "dev"]}
+  ],
   "widgets": [
     {
       "definition": {
-        "type": "timeseries",
-        "title": "Fontes gravadas e falhas da coleta",
-        "requests": [
-          {"q": "max:colecao151.fontes_gravadas{etapa:coleta}", "display_type": "bars"},
-          {"q": "max:colecao151.fontes_falharam{etapa:coleta}", "display_type": "line"}
+        "type": "note",
+        "content": "Filtro **env** no topo: `prod` = GitHub Actions (agendado às 21h UTC); `dev` = máquina do aluno. Os monitores só avaliam `prod`.",
+        "background_color": "white",
+        "font_size": "14",
+        "text_align": "left",
+        "show_tick": false,
+        "has_padding": true
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "title": "Monitores do projeto",
+        "show_title": true,
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Status dos monitores",
+              "query": "tag:projeto:colecao151",
+              "sort": "status,asc",
+              "count": 50,
+              "start": 0,
+              "summary_type": "monitors",
+              "display_format": "countsAndList",
+              "color_preference": "background",
+              "hide_zero_counts": false
+            }
+          }
         ]
       }
     },
     {
       "definition": {
-        "type": "query_value",
-        "title": "Registros em quarentena (silver, último valor)",
-        "requests": [{"q": "max:colecao151.quarentena{etapa:silver}", "aggregator": "last"}]
-      }
-    },
-    {
-      "definition": {
-        "type": "timeseries",
-        "title": "Produtos e preços válidos na silver",
-        "requests": [
-          {"q": "max:colecao151.validos_produto{etapa:silver}", "display_type": "line"},
-          {"q": "max:colecao151.validos_preco{etapa:silver}", "display_type": "line"}
+        "type": "group",
+        "title": "Execução do pipeline",
+        "show_title": true,
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Execuções por resultado",
+              "requests": [
+                {"q": "sum:colecao151.execucao{env:$env} by {resultado}.as_count()", "display_type": "bars"}
+              ]
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Duração por etapa (segundos)",
+              "requests": [
+                {"q": "avg:colecao151.duracao_s{env:$env} by {etapa}", "display_type": "line"}
+              ]
+            }
+          }
         ]
       }
     },
     {
       "definition": {
-        "type": "timeseries",
-        "title": "PTAX e CDI recebidos (1 = sim)",
-        "requests": [
-          {"q": "min:colecao151.ptax_recebida{etapa:coleta}", "display_type": "line"},
-          {"q": "min:colecao151.cdi_recebido{etapa:coleta}", "display_type": "line"}
+        "type": "group",
+        "title": "Coleta",
+        "show_title": true,
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Fontes da coleta",
+              "requests": [
+                {"q": "max:colecao151.fontes_gravadas{etapa:coleta,env:$env}", "display_type": "bars"},
+                {"q": "max:colecao151.fontes_ja_existiam{etapa:coleta,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.fontes_falharam{etapa:coleta,env:$env}", "display_type": "line"}
+              ]
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "PTAX e CDI recebidos (1 = sim)",
+              "requests": [
+                {"q": "min:colecao151.ptax_recebida{etapa:coleta,env:$env}", "display_type": "line"},
+                {"q": "min:colecao151.cdi_recebido{etapa:coleta,env:$env}", "display_type": "line"}
+              ]
+            }
+          }
         ]
       }
     },
     {
       "definition": {
-        "type": "log_stream",
-        "title": "Execuções recentes",
-        "query": "service:colecao151 @evento:execucao",
-        "columns": ["@etapa", "@resultado", "@duracao_s", "@data_referencia"],
-        "show_date_column": true,
-        "show_message_column": false
+        "type": "group",
+        "title": "Silver",
+        "show_title": true,
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Registros válidos por tabela",
+              "requests": [
+                {"q": "max:colecao151.validos_produto{etapa:silver,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.validos_preco{etapa:silver,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.validos_cambio{etapa:silver,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.validos_cdi{etapa:silver,env:$env}", "display_type": "line"}
+              ]
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Quarentena e excluídos",
+              "requests": [
+                {"q": "max:colecao151.quarentena{etapa:silver,env:$env}", "display_type": "bars"},
+                {"q": "max:colecao151.excluidos{etapa:silver,env:$env}", "display_type": "line"}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "title": "Gold",
+        "show_title": true,
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Linhas por tabela gold",
+              "requests": [
+                {"q": "max:colecao151.linhas_dim_colecao{etapa:gold,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.linhas_dim_produto{etapa:gold,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.linhas_dim_data{etapa:gold,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.linhas_dim_acabamento{etapa:gold,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.linhas_fato_cambio_diario{etapa:gold,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.linhas_fato_preco_diario{etapa:gold,env:$env}", "display_type": "line"}
+              ]
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Arquivos da silver ignorados pela gold",
+              "requests": [
+                {"q": "max:colecao151.arquivos_ignorados{etapa:gold,env:$env}", "display_type": "bars"}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "title": "Carteira",
+        "show_title": true,
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Linhas da carteira e dias com preço carregado",
+              "requests": [
+                {"q": "max:colecao151.linhas_carteira{etapa:carteira,env:$env}", "display_type": "line"},
+                {"q": "max:colecao151.dias_preco_carregado_max{etapa:carteira,env:$env}", "display_type": "bars"}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "title": "Logs",
+        "show_title": true,
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "log_stream",
+              "title": "Execuções recentes",
+              "query": "service:colecao151 env:$env @evento:execucao",
+              "columns": ["@etapa", "@resultado", "@duracao_s", "@data_referencia", "@commit", "@run_id"],
+              "show_date_column": true,
+              "show_message_column": false
+            }
+          },
+          {
+            "definition": {
+              "type": "log_stream",
+              "title": "Erros e avisos",
+              "query": "service:colecao151 env:$env @nivel:(error OR warning)",
+              "columns": ["@etapa", "@nivel", "message"],
+              "show_date_column": true,
+              "show_message_column": true
+            }
+          }
+        ]
       }
     }
   ]
