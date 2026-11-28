@@ -19,6 +19,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "respx",
     "ruff",
+    "testcontainers[minio]>=4.15.0",
 ]
 
 [tool.uv]
