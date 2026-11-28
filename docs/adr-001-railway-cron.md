@@ -1,6 +1,6 @@
 # ADR 001: Agendamento da coleta com cron de serviço do Railway
 
-Status: accepted (2026-11-28)
+Status: superseded by ADR 002 (2026-11-28)
 
 ## Contexto
 

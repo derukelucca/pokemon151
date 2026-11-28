@@ -16,7 +16,7 @@ A coleção é de 2023, fora da regra "lançada a partir de 2024". O aluno assum
 
 - `specs/capability-map.md`: mapa de módulos e ordem de construção
 - `specs/SPEC-coleta.md`: especificação do módulo de coleta
-- `docs/adr-001-railway-cron.md`: decisão sobre o agendamento
+- `docs/adr-002-github-actions.md`: decisão sobre o agendamento (substitui o ADR 001)
 
 ## Instalação
 
@@ -47,15 +47,20 @@ uv run python -m coleta        # coleta do dia corrente (Brasília)
 
 Testes de integração que gravam no bucket só rodam se `S3_BUCKET_TESTE` estiver definido, com um bucket separado do `tcg`.
 
-## Agendamento no Railway
+## Agendamento no GitHub Actions
 
-O serviço `coleta` roda `python -m coleta` com o cron `0 21 * * *` (UTC), ou seja, 18h em Brasília, depois da atualização do TCGCSV (20h UTC).
+O workflow `.github/workflows/coleta.yml` roda `python -m coleta` todos os dias às 21h UTC, ou seja, 18h em Brasília, depois da atualização do TCGCSV (20h UTC).
 
-- As variáveis `S3_*` ficam em *Variables* do serviço.
-- Acompanhe as execuções em *Cron Runs* ou com `railway cron list`.
-- Uma execução que ainda estiver ativa no horário seguinte é pulada pelo Railway. O processo termina sozinho ao final da coleta.
+Para configurar, em **Settings** → **Secrets and variables** → **Actions**, crie estes secrets:
 
-Detalhes e justificativa em `docs/adr-001-railway-cron.md`.
+- `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET`
+
+Para rodar manualmente, use **Actions** → **coleta-diaria** → **Run workflow**.
+
+- Acompanhe as execuções na aba **Actions**.
+- O agendamento pode atrasar em horários de pico, e em repositórios públicos o GitHub desativa workflows agendados após 60 dias sem atividade. Faça um commit de vez em quando.
+
+Detalhes e justificativa em `docs/adr-002-github-actions.md`. O ADR 001, do Railway, foi substituído.
 
 ## Lacunas na série
 
