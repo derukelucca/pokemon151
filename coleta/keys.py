@@ -3,6 +3,7 @@ from datetime import UTC, date, datetime
 from coleta.config import FUSO_BRASILIA, GROUP_ID
 
 ARQUIVOS_DO_DIA = (
+    ("tcgplayer", "groups.json"),
     ("tcgplayer", "products.json"),
     ("tcgplayer", "prices.json"),
     ("bcb_ptax", "cotacao.json"),

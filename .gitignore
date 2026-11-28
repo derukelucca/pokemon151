@@ -49,3 +49,7 @@ __pycache__/
 
 # Material da disciplina com credenciais da turma
 Projeto do M*.html
+
+# Saída do modo local (--destino)
+dados/
+dados_silver/

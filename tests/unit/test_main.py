@@ -9,13 +9,14 @@ from moto import mock_aws
 import coleta.__main__ as principal
 from coleta.bcb import URL_CDI, URL_PTAX
 from coleta.http import ClienteHTTP
-from coleta.tcgcsv import url_precos, url_produtos
+from coleta.tcgcsv import url_grupos, url_precos, url_produtos
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 BUCKET = "tcg"
 DATA = "2026-11-27"
 PREFIXO = f"raw/%s/group_id=23237/data={DATA}/%s"
 CHAVES = {
+    "tcgplayer/groups.json": PREFIXO % ("tcgplayer", "groups.json"),
     "tcgplayer/products.json": PREFIXO % ("tcgplayer", "products.json"),
     "tcgplayer/prices.json": PREFIXO % ("tcgplayer", "prices.json"),
     "bcb_ptax/cotacao.json": PREFIXO % ("bcb_ptax", "cotacao.json"),
@@ -53,6 +54,9 @@ def sem_espera(monkeypatch):
 
 def _rotas_ok():
     return {
+        "grupos": respx.get(url_grupos()).mock(
+            return_value=httpx.Response(200, content=(FIXTURES / "tcgcsv_groups.json").read_bytes())
+        ),
         "produtos": respx.get(url_produtos()).mock(
             return_value=httpx.Response(
                 200, content=(FIXTURES / "tcgcsv_products.json").read_bytes()
@@ -130,3 +134,41 @@ def test_sem_variaveis_s3_sai_com_codigo_2(monkeypatch):
 def test_data_invalida_e_rejeitada_pelo_argparse():
     with pytest.raises(SystemExit):
         principal._ler_argumentos(["--data", "28/11/2026"])
+
+
+@pytest.fixture
+def sem_s3(monkeypatch):
+    for nome in ("S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_REGION", "S3_BUCKET"):
+        monkeypatch.delenv(nome, raising=False)
+
+
+@respx.mock
+def test_destino_grava_no_layout_do_bucket_sem_s3(tmp_path, sem_s3, sem_espera):
+    _rotas_ok()
+    assert principal.main(["--destino", str(tmp_path), "--data", DATA]) == 0
+    for chave in CHAVES.values():
+        assert (tmp_path / chave).is_file()
+    conteudo = (tmp_path / CHAVES["tcgplayer/products.json"]).read_bytes()
+    assert conteudo == (FIXTURES / "tcgcsv_products.json").read_bytes()
+
+
+@respx.mock
+def test_destino_segunda_execucao_nao_busca_nada(tmp_path, sem_s3, sem_espera):
+    rotas = _rotas_ok()
+    principal.main(["--destino", str(tmp_path), "--data", DATA])
+    chamadas = {nome: rota.call_count for nome, rota in rotas.items()}
+
+    assert principal.main(["--destino", str(tmp_path), "--data", DATA]) == 0
+
+    assert {nome: rota.call_count for nome, rota in rotas.items()} == chamadas
+
+
+@respx.mock
+def test_destino_falha_em_uma_fonte_retorna_1(tmp_path, sem_s3, sem_espera):
+    rotas = _rotas_ok()
+    rotas["cdi"].mock(return_value=httpx.Response(500))
+
+    assert principal.main(["--destino", str(tmp_path), "--data", DATA]) == 1
+
+    assert (tmp_path / CHAVES["tcgplayer/products.json"]).is_file()
+    assert not (tmp_path / CHAVES["bcb_cdi/cdi.json"]).exists()

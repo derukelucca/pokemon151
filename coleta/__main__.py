@@ -2,13 +2,14 @@ import argparse
 import logging
 from collections.abc import Callable
 from datetime import UTC, date, datetime
-
-from botocore.client import BaseClient
+from functools import partial
+from pathlib import Path
 
 from coleta import bcb, tcgcsv
 from coleta.config import carregar_s3
 from coleta.http import ClienteHTTP
 from coleta.keys import chaves_do_dia, data_do_job
+from coleta.local import existe_local, gravar_local_se_ausente
 from coleta.storage import GRAVADO, JA_EXISTE, criar_cliente, existe, gravar_se_ausente
 
 FALHOU = "falhou"
@@ -17,33 +18,39 @@ STATUS = (GRAVADO, JA_EXISTE, FALHOU)
 logger = logging.getLogger("coleta")
 
 FONTES: dict[str, Callable[[ClienteHTTP, date], bytes]] = {
+    "tcgplayer/groups.json": lambda cliente, _data: tcgcsv.buscar_grupos(cliente),
     "tcgplayer/products.json": lambda cliente, _data: tcgcsv.buscar_produtos(cliente),
     "tcgplayer/prices.json": lambda cliente, _data: tcgcsv.buscar_precos(cliente),
     "bcb_ptax/cotacao.json": bcb.buscar_ptax,
     "bcb_cdi/cdi.json": bcb.buscar_cdi,
 }
 
+Existe = Callable[[str], bool]
+Gravar = Callable[[str, bytes], str]
+
 
 def coletar_chave(
-    s3: BaseClient,
-    bucket: str,
+    existe_fn: Existe,
+    gravar_fn: Gravar,
     chave: str,
     buscar: Callable[[ClienteHTTP, date], bytes],
     cliente: ClienteHTTP,
     data: date,
 ) -> str:
-    if existe(s3, bucket, chave):
+    if existe_fn(chave):
         return JA_EXISTE
-    return gravar_se_ausente(s3, bucket, chave, buscar(cliente, data))
+    return gravar_fn(chave, buscar(cliente, data))
 
 
-def executar(data: date, s3: BaseClient, bucket: str, cliente: ClienteHTTP) -> dict[str, str]:
+def executar(
+    data: date, cliente: ClienteHTTP, existe_fn: Existe, gravar_fn: Gravar
+) -> dict[str, str]:
     chaves = chaves_do_dia(data)
     resultados = {}
     for nome, buscar in FONTES.items():
         chave = chaves[nome]
         try:
-            resultados[nome] = coletar_chave(s3, bucket, chave, buscar, cliente, data)
+            resultados[nome] = coletar_chave(existe_fn, gravar_fn, chave, buscar, cliente, data)
         except Exception:
             logger.exception("Falha ao coletar %s", nome)
             resultados[nome] = FALHOU
@@ -58,6 +65,10 @@ def _ler_argumentos(argv: list[str] | None) -> argparse.Namespace:
         type=date.fromisoformat,
         help="Data do job no formato AAAA-MM-DD. Padrão: hoje em Brasília.",
     )
+    parser.add_argument(
+        "--destino",
+        help="Pasta local para gravar no lugar do bucket. Não exige variáveis S3_*.",
+    )
     return parser.parse_args(argv)
 
 
@@ -68,16 +79,24 @@ def main(argv: list[str] | None = None) -> int:
     agora_utc = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
     logger.info("Coleta iniciada em %s UTC para a data %s", agora_utc, data.isoformat())
 
-    try:
-        config = carregar_s3()
-    except ValueError as erro:
-        logger.error("%s", erro)
-        return 2
+    if args.destino:
+        raiz = Path(args.destino)
+        logger.info("Destino local: %s", raiz.resolve())
+        existe_fn: Existe = partial(existe_local, raiz)
+        gravar_fn: Gravar = partial(gravar_local_se_ausente, raiz)
+    else:
+        try:
+            config = carregar_s3()
+        except ValueError as erro:
+            logger.error("%s", erro)
+            return 2
+        s3 = criar_cliente(config)
+        existe_fn = partial(existe, s3, config.bucket)
+        gravar_fn = partial(gravar_se_ausente, s3, config.bucket)
 
-    s3 = criar_cliente(config)
     cliente = ClienteHTTP()
     try:
-        resultados = executar(data, s3, config.bucket, cliente)
+        resultados = executar(data, cliente, existe_fn, gravar_fn)
     finally:
         cliente.fechar()
 

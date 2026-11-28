@@ -53,3 +53,20 @@ Spec: `specs/SPEC-coleta.md` · Plano: `tasks/plan.md`
   - Files: `README.md`
 
 Ordem: T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9 → T10
+
+## Delta: modo local (`specs/SPEC-coleta-modo-local.md`)
+
+- [x] **T11 Armazenamento local sem sobrescrita**
+  - Acceptance: `existe_local(raiz, chave)` e `gravar_local_se_ausente(raiz, chave, corpo)` gravam em `raiz/<chave>`, criando as pastas; nunca sobrescrevem; retornam `gravado` ou `ja_existe`; não deixam arquivo temporário após a gravação.
+  - Verify: `uv run pytest tests/unit/test_local.py`
+  - Files: `coleta/local.py`, `tests/unit/test_local.py`
+
+- [x] **T12 Parâmetro `--destino` na CLI**
+  - Acceptance: com `--destino`, o coletor não lê nem exige `S3_*`; sem `--destino`, o comportamento de antes não muda (inclusive código 2 sem variáveis).
+  - Verify: `uv run pytest tests/unit/test_main.py`
+  - Files: `coleta/__main__.py`, `tests/unit/test_main.py`
+
+- [x] **T13 Documentação e proteção do modo local**
+  - Acceptance: `dados/` está no `.gitignore`; README tem a seção de modo local com o comando e a regra de datas passadas.
+  - Verify: `git check-ignore dados/raw` retorna o caminho
+  - Files: `.gitignore`, `README.md`

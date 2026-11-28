@@ -47,6 +47,36 @@ uv run python -m coleta        # coleta do dia corrente (Brasília)
 
 Testes de integração que gravam no bucket só rodam se `S3_BUCKET_TESTE` estiver definido, com um bucket separado do `tcg`.
 
+## Modo local (`--destino`)
+
+Para testar o coletor sem gravar no bucket da turma, grave em uma pasta local:
+
+```
+uv run python -m coleta --destino ./dados --data 2026-11-27
+```
+
+- Não precisa das variáveis `S3_*`.
+- Grava o mesmo layout do bucket em `./dados/raw/...`. A pasta `dados/` está no `.gitignore`.
+- Vale a mesma regra de não sobrescrever: rodar de novo não faz nenhuma requisição para as fontes.
+- Use para testar o fluxo e desenvolver as camadas seguintes. Não use para preencher datas passadas, pela mesma razão do README: o TCGCSV só devolve o preço do momento.
+
+Detalhes em `specs/SPEC-coleta-modo-local.md`.
+
+## Silver
+
+A silver é reconstruída a partir do `raw/` a cada execução, com as cinco tabelas do contrato da turma.
+
+```
+uv run python -m silver                                         # lê e grava no bucket tcg
+uv run python -m silver --origem ./dados --destino ./dados_silver  # local, para testar
+```
+
+- Acessórios (Case, Binder, Poster) e Code Cards ficam fora da silver.
+- Registros inválidos vão para `quarentena/silver/...`, com o motivo.
+- O workflow roda a silver depois da coleta, mesmo se a coleta falhar.
+
+Decisões e regras em `docs/adr-003-silver.md` e `specs/SPEC-silver.md`.
+
 ## Agendamento no GitHub Actions
 
 O workflow `.github/workflows/coleta.yml` roda `python -m coleta` todos os dias às 21h UTC, ou seja, 18h em Brasília, depois da atualização do TCGCSV (20h UTC).
