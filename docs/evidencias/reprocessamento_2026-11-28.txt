@@ -1,0 +1,19 @@
+# Reprocessamento: silver e gold duas vezes sobre o mesmo raw
+# Data: 2026-11-28T17:30Z
+# Comandos:
+#   python -m silver --origem dados --destino dados_reproc/silver1
+#   python -m gold --origem dados_reproc/silver1 --destino dados_reproc/gold1
+#   (repetido com silver2 e gold2)
+# Resultado: os 11 arquivos de cada execução têm o mesmo sha256.
+
+65e91e493fac4e90c88b0f5efd02c191f16c8160b8182e95f02ac6dd13a0d5e3 *gold1/gold/group_id=23237/dim_acabamento.parquet
+dc8e02e6e7b68ffe743b7216353f2e2f1f9f28a035896535ec5a134596633ef3 *gold1/gold/group_id=23237/dim_colecao.parquet
+a657758f578a5872102245c4a0d0a5fd0d86d150844a90918adcb226b03c1517 *gold1/gold/group_id=23237/dim_data.parquet
+2f88451dc2019a3b471f37be6a8756ec0a2bfb0a8d73523c6e6058e5804bca8d *gold1/gold/group_id=23237/dim_produto.parquet
+242f19677098b3a0068cc3dc807c23efc337201d0424a9eb81d2abdbfc5cc031 *gold1/gold/group_id=23237/fato_cambio_diario.parquet
+8cc6c569e693ee663c2c68c3a4fb834f58d683502d357503f8e99fc08990533e *gold1/gold/group_id=23237/fato_preco_diario.parquet
+1049ca2f5a2db5f287f40a63581b1d6c9c830cc2cd597f813c695a22a1e65f6d *silver1/silver/cambio_diario/group_id=23237/cambio.parquet
+bc86acd25bc888c89732d9558158626293afed909261fec30c69d7fca10864de *silver1/silver/cdi_diario/group_id=23237/cdi.parquet
+05c3c60ced0af4b4ebff72f88d1acf1deba03f935aafe79c7531c166b7c0879c *silver1/silver/colecao/group_id=23237/colecao.parquet
+f859387069f7b2684b784c452dc627500b184ac32e622570cee5ef876799ffdd *silver1/silver/preco_diario/group_id=23237/data=2026-11-27/preco.parquet
+e8fe60508dd955c3df4183643ff22bdb6a016c38c12d8034b8fa0342d0a72890 *silver1/silver/produto/group_id=23237/produto.parquet
