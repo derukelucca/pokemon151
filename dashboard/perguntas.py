@@ -116,6 +116,8 @@ def _indice(valores: list[float]) -> list[float]:
 def pergunta2(dados: Dados) -> Indices:
     produtos = _produtos(dados)
     series = _precos_por_serie(dados, GROUP_ID)
+    if not any(series.values()):
+        return Indices(datas=[], selados=[], cartas=[])
     primeiro = min(linha["data"] for linhas in series.values() for linha in linhas)
 
     def tipo(pid: int, gid: int) -> dict[str, Any] | None:

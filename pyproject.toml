@@ -16,6 +16,7 @@ dependencies = [
 dev = [
     "moto[s3]",
     "pytest",
+    "pytest-cov>=7.1.0",
     "respx",
     "ruff",
 ]

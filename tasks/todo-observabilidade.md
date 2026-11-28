@@ -37,7 +37,7 @@ Spec: `specs/SPEC-observabilidade.md` · Plano: `tasks/plan-observabilidade.md`
   - Verify: execução do script contra o Datadog; monitor de falha dispara com teste forçado.
   - Files: `observabilidade/painel.py`, `observabilidade/definicoes/*.json`
 
-- [ ] **O8 ADR, README e cobertura**
+- [x] **O8 ADR, README e cobertura**
   - Acceptance: ADR 008 registra envio por HTTP e desligamento sem chave; README explica as variáveis `DD_API_KEY` e `DD_SITE` e o script de painel; cobertura do módulo ≥ 80%.
   - Verify: `uv run pytest --cov=observabilidade`
   - Files: `docs/adr-008-observabilidade.md`, `README.md`
