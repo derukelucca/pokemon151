@@ -92,6 +92,26 @@ uv run python -m gold --origem ./dados_silver --destino ./dados_gold   # local, 
 
 Decisões em `docs/adr-004-gold.md` e `specs/SPEC-gold.md`.
 
+## Carteiras do desafio
+
+Cinco carteiras, cada uma com R$ 1.000 no primeiro dia de coleta (27/11/2026), montadas só com dados desse dia:
+
+- `selado`: 1 Booster Bundle
+- `cesta_raras`: R$ 100 em cada uma das 10 cartas de maior preço, em unidades inteiras
+- `PPP`: Psyduck, Poliwhirl e Pikachu em *Illustration Rare*, 1 unidade cada
+- `dolar`: R$ 1.000 em dólar
+- `cdi`: R$ 1.000 rendendo CDI
+
+```
+uv run python -m carteira                                          # lê a gold do bucket
+uv run python -m carteira --origem ./dados_gold --destino ./dados_carteira   # local
+```
+
+- O valor de cada carteira é o de liquidação: vender tudo no dia, com taxa de venda de 15%. A saída também traz a linha sem taxa.
+- O nome `PPP` foi escolhido pelo aluno. O contrato comum da turma usa `propria` para essa carteira, então quem filtrar por `propria` não a encontra.
+
+Decisões em `specs/SPEC-carteira.md`, `docs/adr-005-carteiras.md` e `docs/adr-006-avaliacao-carteira.md`.
+
 ## Agendamento no GitHub Actions
 
 O workflow `.github/workflows/coleta.yml` roda `python -m coleta` todos os dias às 21h UTC, ou seja, 18h em Brasília, depois da atualização do TCGCSV (20h UTC).

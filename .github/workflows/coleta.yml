@@ -31,3 +31,5 @@ jobs:
         if: always()
       - run: uv run python -m gold
         if: always()
+      - run: uv run python -m carteira
+        if: always()

@@ -139,7 +139,9 @@ def registrar_silver(con: duckdb.DuckDBPyConnection, aceitos: dict[str, list[str
         caminhos = aceitos.get(tabela, [])
         if caminhos:
             lista = ", ".join(f"'{c}'" for c in caminhos)
-            con.execute(f"CREATE OR REPLACE VIEW {nome} AS SELECT * FROM read_parquet([{lista}])")
+            con.execute(
+                f"CREATE OR REPLACE VIEW {nome} AS SELECT * FROM read_parquet([{lista}], hive_partitioning=false)"
+            )
         else:
             con.register(nome, pa.Table.from_pylist([], schema=SCHEMAS[tabela]))
 
