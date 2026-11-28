@@ -77,6 +77,21 @@ uv run python -m silver --origem ./dados --destino ./dados_silver  # local, para
 
 Decisões e regras em `docs/adr-003-silver.md` e `specs/SPEC-silver.md`.
 
+## Gold
+
+A gold é o modelo dimensional (esquema estrela) lido pelo dashboard. Usa DuckDB sobre a silver de todas as coleções.
+
+```
+uv run python -m gold                                    # lê a silver do bucket e grava a gold
+uv run python -m gold --origem ./dados_silver --destino ./dados_gold   # local, para testar
+```
+
+- Silver de colega com schema diferente do contrato é ignorada, e o arquivo aparece no log.
+- A conversão para reais usa a cotação do próprio dia ou do dia útil anterior, nunca posterior.
+- O workflow roda a gold depois da silver, mesmo se as anteriores falharem.
+
+Decisões em `docs/adr-004-gold.md` e `specs/SPEC-gold.md`.
+
 ## Agendamento no GitHub Actions
 
 O workflow `.github/workflows/coleta.yml` roda `python -m coleta` todos os dias às 21h UTC, ou seja, 18h em Brasília, depois da atualização do TCGCSV (20h UTC).

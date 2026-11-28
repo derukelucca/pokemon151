@@ -29,3 +29,5 @@ jobs:
       - run: uv run python -m coleta
       - run: uv run python -m silver
         if: always()
+      - run: uv run python -m gold
+        if: always()
