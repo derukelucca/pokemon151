@@ -112,6 +112,23 @@ uv run python -m carteira --origem ./dados_gold --destino ./dados_carteira   # l
 
 Decisões em `specs/SPEC-carteira.md`, `docs/adr-005-carteiras.md` e `docs/adr-006-avaliacao-carteira.md`.
 
+## Dashboard
+
+Interface em Streamlit com as cinco perguntas do documento e o placar do desafio. Roda só na sua máquina.
+
+```
+uv run streamlit run dashboard/app.py -- --origem ./dados_gold --carteira ./dados_carteira
+```
+
+Sem os argumentos, o dashboard lê a gold e as carteiras do bucket, com as variáveis `S3_*`.
+
+- Perguntas 1, 2 e 4 usam só a sua coleção. Perguntas 3 e 5 e o placar usam a turma.
+- Com menos de dois dias de coleta, as perguntas de variação mostram a mensagem de dados insuficientes.
+- Na pergunta 5 o risco é o desvio-padrão dos retornos diários em reais.
+- As imagens das cartas aparecem numa coluna da tabela, com o link para o TCGplayer.
+
+Decisões em `specs/SPEC-dashboard.md` e `docs/adr-007-dashboard.md`.
+
 ## Agendamento no GitHub Actions
 
 O workflow `.github/workflows/coleta.yml` roda `python -m coleta` todos os dias às 21h UTC, ou seja, 18h em Brasília, depois da atualização do TCGCSV (20h UTC).
