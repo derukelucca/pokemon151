@@ -20,6 +20,7 @@ dev = [
     "respx",
     "ruff",
     "testcontainers[minio]>=4.15.0",
+    "vcrpy>=9.4.2",
 ]
 
 [tool.uv]
