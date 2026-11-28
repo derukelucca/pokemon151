@@ -9,7 +9,7 @@ O desafio compara cinco carteiras, cada uma com R$ 1.000,00 no primeiro dia de c
 
 ## Decisões
 
-### 1. Carteira `propria` (regra do aluno)
+### 1. Carteira `PPP` (regra do aluno)
 
 Uma unidade de cada uma das três cartas de *Illustration Rare*, escolhidas pelo aluno antes de qualquer cálculo:
 
@@ -19,13 +19,13 @@ Uma unidade de cada uma das três cartas de *Illustration Rare*, escolhidas pelo
 
 Total cerca de R$ 718,26, com sobra de cerca de R$ 281,74 em caixa.
 
-Histórico da escolha: a primeira proposta foi nove ilustrações raras dos primeiros Pokémon. Os preços do primeiro dia mostraram que ela não cabia nos R$ 1.000,00. Em seguida, a proposta foi os três iniciais de Kanto (Bulbasaur, Charmander, Squirtle). Eles também ficavam acima do orçamento. O aluno escolheu, então, Psyduck, Poliwhirl e Pikachu, que cabem.
+Histórico da escolha: a primeira proposta foi nove ilustrações raras dos primeiros Pokémon. Os preços do primeiro dia mostraram que ela não cabia nos R$ 1.000,00. Em seguida, a proposta foi os três iniciais de Kanto (Bulbasaur, Charmander, Squirtle). Eles também ficavam acima do orçamento. O aluno escolheu, então, Psyduck, Poliwhirl e Pikachu, que cabem. A carteira recebe o nome `PPP`.
 
 ### 2. Carteira `selado`
 
 O selado de maior `market_price` com preço no primeiro dia cujo custo em unidades inteiras cabe nos R$ 1.000,00. A coleção não tem booster box. Com os dados de 27/11, a escolha pela regra é o Booster Bundle, com 1 unidade a cerca de R$ 892, com sobra de cerca de R$ 108.
 
-Ao registrar a regra, notei um erro: a opção B foi descrita antes como Booster Pack, com 6 unidades. Pela regra, o Booster Bundle é a escolha correta. A confirmação do aluno sobre essa troca está pendente, e este ADR só fecha quando ela for dada.
+Ao registrar a regra, notei um erro: a opção B foi descrita antes como Booster Pack, com 6 unidades. Pela regra, o Booster Bundle é a escolha correta. O aluno confirmou o Booster Bundle, com 1 unidade, em 2026-11-28.
 
 ### 3. Carteira `cesta_raras`
 
@@ -48,8 +48,7 @@ Consequência esperada: as cartas de maior preço custam centenas de reais, ent�
 
 ## Consequências
 
-- A regra da carteira `propria` não pode ser alterada depois do primeiro cálculo. Se for, o resultado deixa de ser comparável.
-- A carteira `selado` depende da confirmação do Booster Bundle.
+- A regra da carteira `PPP` não pode ser alterada depois do primeiro cálculo. Se for, o resultado deixa de ser comparável.
 - A carteira `cesta_raras` deve ficar quase toda em caixa, e isso aparece no dashboard.
 
 ## Alternativas consideradas
@@ -57,3 +56,7 @@ Consequência esperada: as cartas de maior preço custam centenas de reais, ent�
 - **Nove ilustrações raras:** descartada, porque não cabe nos R$ 1.000,00.
 - **Os três iniciais de Kanto:** descartada, pelo mesmo motivo.
 - **Ajustar a regra da cesta:** descartada pelo aluno, que decidiu manter a regra literal.
+
+## Nota sobre o contrato comum
+
+O contrato comum da turma (documento da disciplina) usa o rótulo `propria` para a carteira de regra do aluno. O aluno escolheu o nome `PPP`. Os dashboards dos colegas que filtrarem por `propria` não encontrarão esta carteira. O nome `PPP` é mantido, por decisão do aluno, e o aviso fica registrado para a turma.
