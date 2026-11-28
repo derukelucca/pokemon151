@@ -5,6 +5,10 @@ from pathlib import Path
 import duckdb
 import streamlit as st
 
+RAIZ = Path(__file__).resolve().parents[1]
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
 from coleta.config import carregar_s3
 from dashboard.dados import Dados, ler_dados
 from dashboard.graficos import (

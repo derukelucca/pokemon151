@@ -5,6 +5,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from coleta.config import GROUP_ID
 from dashboard.dados import ler_dados
 
 
@@ -62,6 +63,9 @@ def _gold(base: Path, group_id: int) -> None:
                 "minimo_brl": pa.array([5.5], pa.float64()),
                 "medio_brl": pa.array([5.5], pa.float64()),
                 "maximo_brl": pa.array([5.5], pa.float64()),
+                "chave_raw": pa.array(
+                    ["raw/tcgplayer/group_id=23237/data=2026-11-27/prices.json"], pa.string()
+                ),
             }
         ),
     )
@@ -144,3 +148,21 @@ def test_produto_nao_herda_grupo_do_caminho(tmp_path: Path):
     )
     dados = ler_dados(duckdb.connect(), tmp_path.as_posix(), tmp_path.as_posix())
     assert {p["group_id"] for p in dados.produtos} == {23237, 24688}
+
+
+def test_cambio_sem_cotacao_antes_da_primeira_ptax_fica_de_fora(tmp_path: Path):
+    _gold(tmp_path / "gold_src", 23237)
+    _gravar(
+        tmp_path / "gold_src" / "gold" / f"group_id={GROUP_ID}" / "fato_cambio_diario.parquet",
+        pa.table(
+            {
+                "data": pa.array([date(2026, 11, 26), date(2026, 11, 27)], pa.date32()),
+                "cotacao_compra": pa.array([None, 5.5], pa.float64()),
+                "cotacao_venda": pa.array([None, 5.5], pa.float64()),
+                "data_ptax": pa.array([None, date(2026, 11, 27)], pa.date32()),
+                "taxa_cdi_dia": pa.array([0.0, 0.0], pa.float64()),
+            }
+        ),
+    )
+    dados = ler_dados(duckdb.connect(), (tmp_path / "gold_src").as_posix(), tmp_path.as_posix())
+    assert [c["data"] for c in dados.cambio] == [date(2026, 11, 27)]

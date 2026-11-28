@@ -46,7 +46,8 @@ def ler_dados(con: duckdb.DuckDBPyConnection, gold: str, carteira: str) -> Dados
         cambio=_ler(
             con,
             f"SELECT * FROM read_parquet('{gold}/gold/group_id={GROUP_ID}/"
-            f"fato_cambio_diario.parquet', hive_partitioning=false)",
+            f"fato_cambio_diario.parquet', hive_partitioning=false) "
+            f"WHERE cotacao_venda IS NOT NULL",
         ),
         carteiras=_ler(
             con,
