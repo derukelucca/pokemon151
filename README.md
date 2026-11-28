@@ -129,6 +129,24 @@ Sem os argumentos, o dashboard lê a gold e as carteiras do bucket, com as vari�
 
 Decisões em `specs/SPEC-dashboard.md` e `docs/adr-007-dashboard.md`.
 
+## Observabilidade com Datadog
+
+Cada etapa do pipeline envia ao Datadog um evento de execução (resultado, duração, data de referência), os logs em JSON e métricas de dados (`colecao151.*`). Sem `DD_API_KEY`, nada é enviado e o pipeline roda igual.
+
+Variáveis (secrets no GitHub e variáveis locais):
+
+- `DD_API_KEY`: chave de API, usada pelo pipeline para enviar dados.
+- `DD_SITE`: site da conta. Padrão `datadoghq.com` (US1).
+- `DD_APP_KEY`: Application Key, só para criar o painel e os monitores (local).
+
+Criar ou atualizar o painel e os monitores:
+
+```
+uv run python -m observabilidade.painel
+```
+
+Decisões em `specs/SPEC-observabilidade.md` e `docs/adr-008-observabilidade.md`.
+
 ## Agendamento no GitHub Actions
 
 O workflow `.github/workflows/coleta.yml` roda `python -m coleta` todos os dias às 21h UTC, ou seja, 18h em Brasília, depois da atualização do TCGCSV (20h UTC).

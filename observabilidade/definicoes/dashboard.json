@@ -1,0 +1,54 @@
+{
+  "title": "Coleção 151: pipeline e dados",
+  "description": "Execuções diárias da coleta, silver, gold e carteira. Gerado por observabilidade/painel.py.",
+  "layout_type": "ordered",
+  "widgets": [
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Fontes gravadas e falhas da coleta",
+        "requests": [
+          {"q": "max:colecao151.fontes_gravadas{etapa:coleta}", "display_type": "bars"},
+          {"q": "max:colecao151.fontes_falharam{etapa:coleta}", "display_type": "line"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "query_value",
+        "title": "Registros em quarentena (silver, último valor)",
+        "requests": [{"q": "max:colecao151.quarentena{etapa:silver}", "aggregator": "last"}]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Produtos e preços válidos na silver",
+        "requests": [
+          {"q": "max:colecao151.validos_produto{etapa:silver}", "display_type": "line"},
+          {"q": "max:colecao151.validos_preco{etapa:silver}", "display_type": "line"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "PTAX e CDI recebidos (1 = sim)",
+        "requests": [
+          {"q": "min:colecao151.ptax_recebida{etapa:coleta}", "display_type": "line"},
+          {"q": "min:colecao151.cdi_recebido{etapa:coleta}", "display_type": "line"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "log_stream",
+        "title": "Execuções recentes",
+        "query": "service:colecao151 @evento:execucao",
+        "columns": ["@etapa", "@resultado", "@duracao_s", "@data_referencia"],
+        "show_date_column": true,
+        "show_message_column": false
+      }
+    }
+  ]
+}

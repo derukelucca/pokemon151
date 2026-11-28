@@ -9,10 +9,14 @@ import duckdb
 from botocore.config import Config
 
 from coleta.config import ConfigS3, carregar_s3
+from coleta.keys import data_do_job
 from gold.conexao import conectar
 from gold.consultas import ORDEM_GOLD, construir, registrar_silver
 from gold.entrada import listar_local, listar_s3, selecionar
 from gold.escrita import serializar_gold
+from observabilidade.config import carregar_datadog
+from observabilidade.execucao import Observacao, observar
+from observabilidade.logs import configurar_logs
 
 logger = logging.getLogger("gold")
 
@@ -43,7 +47,13 @@ def _ler_argumentos(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    coletor = configurar_logs("gold")
+    with observar("gold", data_do_job(), carregar_datadog(), coletor) as obs:
+        obs.codigo = _executar(argv, obs)
+        return obs.codigo
+
+
+def _executar(argv: list[str] | None, obs: Observacao) -> int:
     args = _ler_argumentos(argv)
 
     config: ConfigS3 | None = None
@@ -90,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
 
     for nome in ORDEM_GOLD:
         logger.info("%s: linhas=%d", nome, tabelas[nome].num_rows)
+        obs.metricas[f"linhas_{nome}"] = tabelas[nome].num_rows
+    obs.metricas["arquivos_ignorados"] = len(selecao.ignorados)
     return 0
 
 

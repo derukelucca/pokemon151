@@ -10,6 +10,10 @@ import boto3
 from botocore.config import Config
 
 from coleta.config import GROUP_ID, carregar_s3
+from coleta.keys import data_do_job
+from observabilidade.config import carregar_datadog
+from observabilidade.execucao import Observacao, observar
+from observabilidade.logs import configurar_logs
 from silver.escrita import serializar
 from silver.leitura import ler_local, ler_s3
 from silver.modelos import PrecoSilver, ProdutoSilver
@@ -102,7 +106,13 @@ def _ler_argumentos(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    coletor = configurar_logs("silver")
+    with observar("silver", data_do_job(), carregar_datadog(), coletor) as obs:
+        obs.codigo = _executar(argv, obs)
+        return obs.codigo
+
+
+def _executar(argv: list[str] | None, obs: Observacao) -> int:
     args = _ler_argumentos(argv)
 
     try:
@@ -143,6 +153,14 @@ def main(argv: list[str] | None = None) -> int:
         )
         for divergencia in resultado.divergencias:
             logger.warning("%s divergência: %s", tabela, divergencia)
+    obs.metricas.update(
+        validos_produto=len(resultados["produto"].validos),
+        validos_preco=len(resultados["preco_diario"].validos),
+        validos_cambio=len(resultados["cambio_diario"].validos),
+        validos_cdi=len(resultados["cdi_diario"].validos),
+        quarentena=sum(len(r.rejeitados) for r in resultados.values()),
+        excluidos=sum(r.excluidos for r in resultados.values()),
+    )
     return 0
 
 

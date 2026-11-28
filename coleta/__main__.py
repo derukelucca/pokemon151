@@ -11,6 +11,9 @@ from coleta.http import ClienteHTTP
 from coleta.keys import chaves_do_dia, data_do_job
 from coleta.local import existe_local, gravar_local_se_ausente
 from coleta.storage import GRAVADO, JA_EXISTE, criar_cliente, existe, gravar_se_ausente
+from observabilidade.config import carregar_datadog
+from observabilidade.execucao import Observacao, observar
+from observabilidade.logs import configurar_logs
 
 FALHOU = "falhou"
 STATUS = (GRAVADO, JA_EXISTE, FALHOU)
@@ -73,9 +76,16 @@ def _ler_argumentos(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    coletor = configurar_logs("coleta")
+    with observar("coleta", data_do_job(), carregar_datadog(), coletor) as obs:
+        obs.codigo = _executar(argv, obs)
+        return obs.codigo
+
+
+def _executar(argv: list[str] | None, obs: Observacao) -> int:
     args = _ler_argumentos(argv)
     data = args.data or data_do_job()
+    obs.data = data
     agora_utc = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
     logger.info("Coleta iniciada em %s UTC para a data %s", agora_utc, data.isoformat())
 
@@ -106,6 +116,13 @@ def main(argv: list[str] | None = None) -> int:
         contagem[GRAVADO],
         contagem[JA_EXISTE],
         contagem[FALHOU],
+    )
+    obs.metricas.update(
+        fontes_gravadas=contagem[GRAVADO],
+        fontes_ja_existiam=contagem[JA_EXISTE],
+        fontes_falharam=contagem[FALHOU],
+        ptax_recebida=float(resultados["bcb_ptax/cotacao.json"] != FALHOU),
+        cdi_recebido=float(resultados["bcb_cdi/cdi.json"] != FALHOU),
     )
     return 1 if contagem[FALHOU] else 0
 

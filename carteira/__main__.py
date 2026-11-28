@@ -11,7 +11,11 @@ from carteira.calculo import calcular_carteiras
 from carteira.entrada import ler_gold
 from carteira.escrita import CAMINHO_CARTEIRA, serializar_carteira
 from coleta.config import ConfigS3, carregar_s3
+from coleta.keys import data_do_job
 from gold.conexao import conectar
+from observabilidade.config import carregar_datadog
+from observabilidade.execucao import Observacao, observar
+from observabilidade.logs import configurar_logs
 
 logger = logging.getLogger("carteira")
 
@@ -24,7 +28,13 @@ def _ler_argumentos(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    coletor = configurar_logs("carteira")
+    with observar("carteira", data_do_job(), carregar_datadog(), coletor) as obs:
+        obs.codigo = _executar(argv, obs)
+        return obs.codigo
+
+
+def _executar(argv: list[str] | None, obs: Observacao) -> int:
     args = _ler_argumentos(argv)
 
     config: ConfigS3 | None = None
@@ -65,6 +75,10 @@ def main(argv: list[str] | None = None) -> int:
         s3.put_object(Bucket=config.bucket, Key=CAMINHO_CARTEIRA, Body=arquivos[CAMINHO_CARTEIRA])
 
     ultimo = max(linha["data"] for linha in linhas)
+    obs.metricas["linhas_carteira"] = len(linhas)
+    obs.metricas["dias_preco_carregado_max"] = max(
+        linha["dias_preco_carregado"] for linha in linhas if linha["data"] == ultimo
+    )
     for linha in linhas:
         if linha["data"] == ultimo and linha["taxa_venda"] > 0:
             logger.info(
